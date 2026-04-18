@@ -11,8 +11,9 @@ const uploadOnCloudinary = async (file) => {
         fs.unlinkSync(file)
         return result.secure_url
     } catch (error) {
-        fs.unlinkSync(file)
+        try { fs.unlinkSync(file) } catch (_) {}
         console.log(error)
+        throw error
     }
 }
 

@@ -50,6 +50,9 @@ export const editItem = async (req, res) => {
             path: "items",
             options: { sort: { updatedAt: -1 } }
         })
+        if (!shop) {
+            return res.status(400).json({ message: "shop not found" })
+        }
         return res.status(200).json(shop)
 
     } catch (error) {
@@ -78,7 +81,10 @@ export const deleteItem = async (req, res) => {
             return res.status(400).json({ message: "item not found" })
         }
         const shop = await Shop.findOne({ owner: req.userId })
-        shop.items = shop.items.filter(i => i !== item._id)
+        if (!shop) {
+            return res.status(400).json({ message: "shop not found" })
+        }
+        shop.items = shop.items.filter(i => String(i) !== String(item._id))
         await shop.save()
         await shop.populate({
             path: "items",
@@ -118,7 +124,7 @@ export const getItemsByShop=async (req,res) => {
         const {shopId}=req.params
         const shop=await Shop.findById(shopId).populate("items")
         if(!shop){
-            return res.status(400).json("shop not found")
+            return res.status(400).json({ message: "shop not found" })
         }
         return res.status(200).json({
             shop,items:shop.items

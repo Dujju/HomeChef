@@ -42,7 +42,7 @@ export const placeOrder = async (req, res) => {
                 owner: shop.owner._id,
                 subtotal,
                 shopOrderItems: items.map((i) => ({
-                    item: i.id,
+                    item: i._id,
                     price: i.price,
                     quantity: i.quantity,
                     name: i.name
@@ -169,6 +169,9 @@ export const verifyPayment = async (req, res) => {
 export const getMyOrders = async (req, res) => {
     try {
         const user = await User.findById(req.userId)
+        if (!user) {
+            return res.status(400).json({ message: "user not found" })
+        }
         if (user.role == "user") {
             const orders = await Order.find({ user: req.userId })
                 .sort({ createdAt: -1 })
@@ -231,7 +234,9 @@ export const updateOrderStatus = async (req, res) => {
         const { orderId, shopId } = req.params
         const { status } = req.body
         const order = await Order.findById(orderId)
-
+        if (!order) {
+            return res.status(400).json({ message: "order not found" })
+        }
         const shopOrder = order.shopOrders.find(o => o.shop == shopId)
         if (!shopOrder) {
             return res.status(400).json({ message: "shop order not found" })
@@ -369,12 +374,12 @@ export const getDeliveryBoyAssignment = async (req, res) => {
             .populate("order")
             .populate("shop")
 
-        const formated = assignments.map(a => ({
+        const formated = assignments.filter(a => a.order && a.shop).map(a => ({
             assignmentId: a._id,
             orderId: a.order._id,
-            shopName: a.shop.name,
+            shopName: a.shop?.name || "Unknown",
             deliveryAddress: a.order.deliveryAddress,
-            items: a.order.shopOrders.find(so => so._id.equals(a.shopOrderId)).shopOrderItems || [],
+            items: a.order.shopOrders.find(so => so._id.equals(a.shopOrderId))?.shopOrderItems || [],
             subtotal: a.order.shopOrders.find(so => so._id.equals(a.shopOrderId))?.subtotal
         }))
 
@@ -416,6 +421,9 @@ export const acceptOrder = async (req, res) => {
         }
 
         let shopOrder = order.shopOrders.id(assignment.shopOrderId)
+        if (!shopOrder) {
+            return res.status(400).json({ message: "shopOrder not found" })
+        }
         shopOrder.assignedDeliveryBoy = req.userId
         await order.save()
 
@@ -460,7 +468,7 @@ export const getCurrentOrder = async (req, res) => {
         }
 
         let deliveryBoyLocation = { lat: null, lon: null }
-        if (assignment.assignedTo.location.coordinates.length == 2) {
+        if (assignment.assignedTo?.location?.coordinates?.length == 2) {
             deliveryBoyLocation.lat = assignment.assignedTo.location.coordinates[1]
             deliveryBoyLocation.lon = assignment.assignedTo.location.coordinates[0]
         }
@@ -518,8 +526,11 @@ export const sendDeliveryOtp = async (req, res) => {
     try {
         const { orderId, shopOrderId } = req.body
         const order = await Order.findById(orderId).populate("user")
+        if (!order) {
+            return res.status(400).json({ message: "enter valid order/shopOrderid" })
+        }
         const shopOrder = order.shopOrders.id(shopOrderId)
-        if (!order || !shopOrder) {
+        if (!shopOrder) {
             return res.status(400).json({ message: "enter valid order/shopOrderid" })
         }
         const otp = Math.floor(1000 + Math.random() * 9000).toString()
@@ -544,8 +555,11 @@ export const verifyDeliveryOtp = async (req, res) => {
     try {
         const { orderId, shopOrderId, otp } = req.body
         const order = await Order.findById(orderId).populate("user")
+        if (!order) {
+            return res.status(400).json({ message: "enter valid order/shopOrderid" })
+        }
         const shopOrder = order.shopOrders.id(shopOrderId)
-        if (!order || !shopOrder) {
+        if (!shopOrder) {
             return res.status(400).json({ message: "enter valid order/shopOrderid" })
         }
         if (shopOrder.deliveryOtp !== otp.trim() || !shopOrder.otpExpires || shopOrder.otpExpires < Date.now()) {
