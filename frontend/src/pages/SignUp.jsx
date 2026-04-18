@@ -45,19 +45,19 @@ function SignUp() {
         if(!mobile){
           return setErr("mobile no is required")
         }
+        try {
         const provider=new GoogleAuthProvider()
         const result=await signInWithPopup(auth,provider)
-  try {
-    const {data}=await axios.post(`${serverUrl}/api/auth/google-auth`,{
-        fullName:result.user.displayName,
-        email:result.user.email,
-        role,
-        mobile
-    },{withCredentials:true})
-   dispatch(setUserData(data))
-  } catch (error) {
-    setErr(error?.response?.data?.message || "Google sign up failed")
-  }
+        const {data}=await axios.post(`${serverUrl}/api/auth/google-auth`,{
+            fullName:result.user.displayName,
+            email:result.user.email,
+            role,
+            mobile
+        },{withCredentials:true})
+        dispatch(setUserData(data))
+        } catch (error) {
+          setErr(error?.response?.data?.message || error?.message || "Google sign up failed")
+        }
      }
     return (
         <div className='min-h-screen w-full flex items-center justify-center p-4' style={{ backgroundColor: bgColor }}>

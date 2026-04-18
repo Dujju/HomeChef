@@ -41,18 +41,18 @@ function SignIn() {
         }
      }
      const handleGoogleAuth=async () => {
+       try {
              const provider=new GoogleAuthProvider()
              const result=await signInWithPopup(auth,provider)
-       try {
-         const {data}=await axios.post(`${serverUrl}/api/auth/google-auth`,{
-             email:result.user.email,
-             fullName:result.user.displayName,
-             mobile:mobile||undefined,
-             role
-         },{withCredentials:true})
-         dispatch(setUserData(data))
+             const {data}=await axios.post(`${serverUrl}/api/auth/google-auth`,{
+                 email:result.user.email,
+                 fullName:result.user.displayName,
+                 mobile:mobile||undefined,
+                 role
+             },{withCredentials:true})
+             dispatch(setUserData(data))
        } catch (error) {
-         setErr(error?.response?.data?.message || "Google sign in failed")
+         setErr(error?.response?.data?.message || error?.message || "Google sign in failed")
        }
           }
     return (
