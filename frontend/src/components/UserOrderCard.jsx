@@ -54,11 +54,11 @@ function UserOrderCard({ data }) {
                     <div className='flex space-x-4 overflow-x-auto pb-2'>
                         {shopOrder.shopOrderItems.map((item, index) => (
                             <div key={index} className='flex-shrink-0 w-40 border rounded-lg p-2 bg-white'>
-                                <img src={item.item.image} alt="" className='w-full h-24 object-cover rounded' />
+                                {item.item?.image && <img src={item.item.image} alt="" className='w-full h-24 object-cover rounded' />}
                                 <p className='text-sm font-semibold mt-1'>{item.name}</p>
                                 <p className='text-xs text-gray-500'>Qty: {item.quantity} x ₹{item.price}</p>
 
-                                {shopOrder.status == "delivered" && <div className='flex space-x-1 mt-2'>
+                                {shopOrder.status == "delivered" && item.item && <div className='flex space-x-1 mt-2'>
                                     {[1, 2, 3, 4, 5].map((star) => (
                                         <button key={star} className={`text-lg ${selectedRating[item.item._id] >= star ? 'text-yellow-400' : 'text-gray-400'}`} onClick={() => handleRating(item.item._id,star)}>★</button>
                                     ))}

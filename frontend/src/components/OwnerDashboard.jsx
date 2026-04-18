@@ -1,19 +1,21 @@
 import React from 'react'
-import Nav from './NaV.JSX'
+import Nav from './Nav'
 import { useSelector } from 'react-redux'
 import { FaUtensils } from "react-icons/fa";
 import { useNavigate } from 'react-router-dom';
 import { FaPen } from "react-icons/fa";
-import OwnerItemCard from './ownerItemCard';
+import OwnerItemCard from './OwnerItemCard';
+import { ClipLoader } from 'react-spinners';
 function OwnerDashboard() {
-  const { myShopData } = useSelector(state => state.owner)
+  const { myShopData, shopLoading } = useSelector(state => state.owner)
   const navigate = useNavigate()
 
   
   return (
     <div className='w-full min-h-screen bg-[#fff9f6] flex flex-col items-center'>
       <Nav />
-      {!myShopData &&
+      {shopLoading && <div className='flex justify-center items-center mt-20'><ClipLoader size={50} color='#ff4d2d'/></div>}
+      {!shopLoading && !myShopData &&
         <div className='flex justify-center items-center p-4 sm:p-6'>
           <div className='w-full max-w-md bg-white shadow-lg rounded-2xl p-6 border border-gray-100 hover:shadow-xl transition-shadow duration-300'>
             <div className='flex flex-col items-center text-center'>
@@ -29,7 +31,7 @@ function OwnerDashboard() {
         </div>
       }
 
-      {myShopData &&
+      {!shopLoading && myShopData &&
         <div className='w-full flex flex-col items-center gap-6 px-4 sm:px-6'>
           <h1 className='text-2xl sm:text-3xl text-gray-900 flex items-center gap-3 mt-8 text-center'><FaUtensils className='text-[#ff4d2d] w-14 h-14 ' />Welcome to {myShopData.name}</h1>
 

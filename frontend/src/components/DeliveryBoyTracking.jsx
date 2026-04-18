@@ -15,6 +15,7 @@ const customerIcon = new L.Icon({
     iconAnchor: [20, 40]
 })
 function DeliveryBoyTracking({ data }) {
+    if (!data?.deliveryBoyLocation || !data?.customerLocation) return null
 
     const deliveryBoyLat = data.deliveryBoyLocation.lat
     const deliveryBoylon = data.deliveryBoyLocation.lon
