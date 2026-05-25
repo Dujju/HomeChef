@@ -49,7 +49,7 @@ function UserOrderCard({ data }) {
 
             {data.shopOrders.map((shopOrder, index) => (
                 <div className='border rounded-lg p-3 bg-[#fffaf7] space-y-3' key={index}>
-                    <p>{shopOrder.shop.name}</p>
+                    <p>{shopOrder.shop?.name ?? 'Shop Unavailable'}</p>
 
                     <div className='flex space-x-4 overflow-x-auto pb-2'>
                         {shopOrder.shopOrderItems.map((item, index) => (

@@ -113,8 +113,6 @@ const openRazorpayWindow=(orderId,razorOrder)=>{
  prefill:{
    contact:userData.mobile,
    email:userData.email,
-   method:"upi",
-   vpa:"success@razorpay"
  },
  handler:async function (response) {
   try {

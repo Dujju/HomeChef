@@ -55,7 +55,8 @@ export const placeOrder = async (req, res) => {
             const razorOrder = await getInstance().orders.create({
                 amount: Math.round(totalAmount * 100),
                 currency: 'INR',
-                receipt: `receipt_${Date.now()}`
+                receipt: `receipt_${Date.now()}`,
+                payment_capture: 1
             })
             const newOrder = await Order.create({
                 user: req.userId,
@@ -120,7 +121,7 @@ export const verifyPayment = async (req, res) => {
     try {
         const { razorpay_payment_id, orderId } = req.body
         const payment = await getInstance().payments.fetch(razorpay_payment_id)
-        if (!payment || payment.status != "captured") {
+        if (!payment || (payment.status !== "captured" && payment.status !== "authorized")) {
             return res.status(400).json({ message: "payment not captured" })
         }
         const order = await Order.findById(orderId)
